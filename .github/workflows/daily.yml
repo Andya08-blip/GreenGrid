@@ -1,0 +1,35 @@
+
+name: GreenGrid Daily Automation
+
+on:
+  schedule:
+    - cron: '30 0 * * *'
+
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  daily-update:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Run GreenGrid
+        run: python daily_automation.py
+
+      - name: Commit daily learning card
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add daily_log/
+          git diff --cached --quiet || git commit -m "Add daily learning card"
+          git push
